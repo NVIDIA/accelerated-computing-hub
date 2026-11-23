@@ -1,0 +1,130 @@
+name: Update Lock Exports
+
+# Dependabot updates each tutorial's uv.lock but not the pip requirements files
+# exported from it. Regenerate those files on Dependabot's branch and commit
+# them through the GitHub API, which signs the commit.
+#
+# The export job runs third-party tooling with read-only access. Only the commit
+# job can write, and it runs no third-party code: it accepts nothing but the
+# files listed in brev/update-lock-exports.bash and commits them on top of the
+# exact commit that was exported. Test Lock Files then checks the committed files
+# against the uv.lock files.
+
+on:
+  push:
+    branches:
+      - 'dependabot/uv/**'
+
+concurrency:
+  group: ${{ github.workflow }}-from-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  export:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.export.outputs.changed }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          # Keep in sync with test-lock-files.yml.
+          version: "0.12.0"
+
+      - name: Regenerate exported requirements files
+        id: export
+        run: |
+          set -eu -o pipefail
+
+          brev/update-lock-exports.bash
+
+          mapfile -t changed < <(git diff --name-only)
+          if [ "${#changed[@]}" -eq 0 ]; then
+            echo "Exported requirements files are already up to date."
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          for path in "${changed[@]}"; do
+            jq -n --arg path "${path}" --rawfile contents <(base64 -w0 "${path}") \
+              '{path: $path, contents: $contents}'
+          done | jq -s . > additions.json
+          echo "changed=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Upload exported requirements files
+        if: steps.export.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lock-exports
+          path: additions.json
+          retention-days: 1
+
+  commit:
+    needs: export
+    if: needs.export.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout the list of exported files
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: brev/update-lock-exports.bash
+          sparse-checkout-cone-mode: false
+
+      - name: Download exported requirements files
+        uses: actions/download-artifact@v4
+        with:
+          name: lock-exports
+          path: ${{ runner.temp }}/lock-exports
+
+      - name: Commit changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          ADDITIONS: ${{ runner.temp }}/lock-exports/additions.json
+        run: |
+          set -eu -o pipefail
+
+          # Accept only one JSON array of the exported files, each at most once.
+          # Slurp the file so the value checked is the value committed below.
+          allowed=$(brev/update-lock-exports.bash --list | jq -R . | jq -s .)
+          if ! jq -e -s --argjson allowed "${allowed}" '
+              length == 1 and (.[0]
+                | type == "array" and length > 0
+                  and all(.[]; type == "object" and (keys == ["contents", "path"])
+                               and (.path | IN($allowed[])) and (.contents | type == "string"))
+                  and (map(.path) | length == (unique | length)))' "${ADDITIONS}" >/dev/null; then
+            echo "The export job produced files outside the exported requirements files." >&2
+            exit 1
+          fi
+
+          jq -n \
+            --arg repo "${GITHUB_REPOSITORY}" \
+            --arg branch "${BRANCH}" \
+            --arg head "${GITHUB_SHA}" \
+            --slurpfile additions "${ADDITIONS}" \
+            '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {
+                input: {
+                  branch: {repositoryNameWithOwner: $repo, branchName: $branch},
+                  expectedHeadOid: $head,
+                  message: {headline: "Update exported requirements files from uv.lock."},
+                  fileChanges: {additions: $additions[0]}
+                }
+              }
+            }' | gh api graphql --input -
