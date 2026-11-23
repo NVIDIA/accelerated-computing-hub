@@ -143,6 +143,8 @@ class BoxBenchmarkTests(unittest.TestCase):
         ''')
 
     def test_persistent_pool_resets_every_world_and_every_episode(self):
+        # 12 serial native episodes: about 15 s each on the CI L4 runners (under 1 s
+        # on a desktop), so about 190 s there.
         run_script('''
             import json
             from benchmark_workload import run_case
@@ -175,7 +177,7 @@ class BoxBenchmarkTests(unittest.TestCase):
                                {'worlds':0}, {'validation_workers':0}, {'max_trajectory_mib':.01}, {'task':'unknown'},
                                {'backend':'mjwarp', 'device':'cpu'}):
                     assert run_case(change)['status'] == 'failed', change
-        ''')
+        ''', timeout=600)
 
     def test_clock_contract_rejects_missing_duplicate_wrong_dt_and_frozen_steps(self):
         run_script('''

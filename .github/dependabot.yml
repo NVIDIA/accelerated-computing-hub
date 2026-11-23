@@ -19,3 +19,28 @@ updates:
       # a new CUDA version together.
       cuda-base-images:
         patterns: ["*"]
+    ignore:
+      # Stay on CUDA 13. Moving to a new CUDA major is a deliberate change:
+      # update the base images, the cuda-toolkit<14 guard in each pyproject.toml,
+      # and the -cu13 package names together.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # Open one pull request per tutorial per week that updates its uv.lock.
+  # The Update Lock Exports workflow then regenerates the pip requirements
+  # files exported from it.
+  - package-ecosystem: uv
+    # Keep this list in sync with CI_TUTORIALS in
+    # .github/workflows/tutorials.yml.
+    directories:
+      - /tutorials/accelerated-python
+      - /tutorials/cuda-cpp
+      - /tutorials/newton/notebooks/newton
+      - /tutorials/nvmath-python
+      - /tutorials/sim2real-blogs/notebooks/mujoco
+      - /tutorials/warp
+    schedule:
+      interval: weekly
+    groups:
+      python-packages:
+        patterns: ["*"]

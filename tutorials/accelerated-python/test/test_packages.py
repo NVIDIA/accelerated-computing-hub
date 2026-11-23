@@ -4,7 +4,6 @@ These tests validate that key packages are installed and functional.
 """
 
 import importlib.util
-from importlib.metadata import version as distribution_version
 import os
 import subprocess
 import sys
@@ -28,41 +27,6 @@ def gpu_supports_cuda_tile():
         return False
     major = int(result.stdout.splitlines()[0].strip().split(".", maxsplit=1)[0])
     return major in {8, 10, 12}
-
-
-def test_dependency_versions():
-    """Critical Python CUDA packages match the resolved CUDA 13.2 stack."""
-    expected = {
-        "torch": "2.14.0+cu132",
-        "cuda-toolkit": "13.2.1",
-        "cuda-core": "1.2.0",
-        "cuda-cccl": "1.1.1",
-        "cuda-tile": "1.4.0",
-        "cupy-cuda13x": "14.2.0",
-        "nvmath-python": "1.0.0",
-        "nvidia-cuda-tileiras": "13.2.78",
-        "nvidia-nvjitlink": "13.4.92",
-        "numba-cuda": "0.30.4",
-        "scipy": "1.17.1",
-    }
-    for distribution, expected_version in expected.items():
-        assert distribution_version(distribution) == expected_version
-
-    nvcc = subprocess.run(
-        ["nvcc", "--version"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert "release 13.2" in nvcc.stdout
-
-    tileiras = subprocess.run(
-        ["tileiras", "--version"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert "release 13.2" in tileiras.stdout
 
 
 def test_system_environment():

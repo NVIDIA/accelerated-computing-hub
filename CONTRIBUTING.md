@@ -85,6 +85,25 @@ These scripts are used by the pre-commit hooks and CI. You can also run them dir
 
 * **`brev/generate-tagged-docker-composes.py`** - Generates Docker Compose files with specific image tags for a given branch/commit. Used by CI to produce versioned artifacts that are pushed to the `generated` branch.
 
+* **`brev/update-lock-exports.bash [--check]`** - Regenerates every tutorial's pip requirements file from its `uv.lock`. With `--check`, fails if a lock or an exported file is out of date instead. CI runs the check on every push.
+
+## Tutorial Python Dependencies
+
+Each tutorial in CI locks its Python packages:
+
+* **`pyproject.toml`** lists the direct dependencies. Edit this file.
+* **`uv.lock`** pins every package, including transitive ones, for every platform. It is the source of truth.
+* **`requirements.txt`** (`requirements.lock.txt` for Newton and Sim2Real) is exported from `uv.lock` with hashes, for anyone who installs with pip: `pip install --require-hashes -r requirements.txt` (or `-r requirements.lock.txt`). The container images install this file too. The exports are listed in `brev/update-lock-exports.bash`.
+
+After editing a `pyproject.toml`, regenerate the lock and exports with [uv](https://docs.astral.sh/uv/). Run `uv lock` in the directory that contains the `pyproject.toml` (for Newton and Sim2Real, that is `notebooks/newton` and `notebooks/mujoco` under the tutorial):
+
+```bash
+(cd <directory with pyproject.toml> && uv lock)
+brev/update-lock-exports.bash
+```
+
+Dependabot opens one pull request per tutorial each week that updates its `uv.lock`, and the Update Lock Exports workflow then commits the regenerated requirements files to that pull request. Python CUDA packages and the CUDA base images update freely within CUDA 13; CUDA libraries are minor-version compatible, so they need not match each other or the base image. PyTorch comes from PyPI and brings the CUDA libraries it is built against. Each `pyproject.toml` that pulls in CUDA packages sets `constraint-dependencies = ["cuda-toolkit<14"]`, and Dependabot ignores major base image updates, so moving to a new CUDA major is a deliberate change: update the base images, that constraint and the `-cu13` package names together.
+
 ## Pre-Commit Hooks
 
 This repository uses [pre-commit](https://pre-commit.com/) to run automated checks before commits and pushes. Install the hooks after cloning:
