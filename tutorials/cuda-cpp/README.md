@@ -66,3 +66,43 @@ Brev Launchables of this tutorial should use:
 | 03.05.02 Exercise Optimize Histogram    | [![](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVIDIA/accelerated-computing-hub/blob/main/tutorials/cuda-cpp/notebooks/03.05-Shared-Memory/03.05.02-Exercise-Optimize-Histogram.ipynb) |
 | 03.06.01 Cooperative                   | [![](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVIDIA/accelerated-computing-hub/blob/main/tutorials/cuda-cpp/notebooks/03.06-Cooperative-Algorithms/03.06.01-Cooperative.ipynb) |
 | 03.06.02 Exercise Cooperative Histogram | [![](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVIDIA/accelerated-computing-hub/blob/main/tutorials/cuda-cpp/notebooks/03.06-Cooperative-Algorithms/03.06.02-Exercise-Cooperative-Histogram.ipynb) |
+
+## Troubleshooting CUDA errors
+
+Check the return value of each CUDA Runtime API call, including `cudaMalloc` and `cudaMemcpy`.
+The API returns a `cudaError_t`. Convert a failure to a readable message with `cudaGetErrorString`.
+For a kernel launch, check `cudaGetLastError()` immediately after the launch, then check a
+synchronization call to catch errors during execution.
+
+```cpp
+// In a .cu file with <cuda_runtime.h>, <cstdio>, <cstdlib>, and <stdexcept> included:
+auto check_cuda = [](cudaError_t status, const char* operation) {
+  if (status != cudaSuccess) {
+    std::fprintf(stderr, "%s: %s\n", operation, cudaGetErrorString(status));
+    throw std::runtime_error(operation);
+  }
+};
+
+// Inside main(), where kernel, blocks, and threads are defined:
+try {
+  kernel<<<blocks, threads>>>();
+  check_cuda(cudaGetLastError(), "kernel launch");
+  check_cuda(cudaDeviceSynchronize(), "kernel execution");
+} catch (const std::runtime_error&) {
+  // Stop before using results from the failed launch.
+  return EXIT_FAILURE;
+}
+```
+
+- **Out of memory (`cudaErrorMemoryAllocation`)**: Check the requested size in bytes, reduce the
+  problem size, or free allocations you no longer need before retrying.
+- **Wrong results after a copy**: Check that host and device element types agree. `cudaMemcpy`
+  copies bytes, so pass `element_count * sizeof(element_type)` and check the copy direction.
+- **Illegal memory access**: Check the kernel’s index bounds and the allocation sizes. Use
+  [Compute Sanitizer](https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html) to
+  locate invalid accesses.
+
+`cudaDeviceSynchronize()` waits for all preceding work on the device. In exercises that use
+streams, check `cudaStreamSynchronize(stream)` at the point where you need that stream’s results
+so other streams can continue running. See the
+[CUDA Runtime Error Handling reference](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__ERROR.html).
