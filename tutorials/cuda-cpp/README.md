@@ -71,8 +71,11 @@ Brev Launchables of this tutorial should use:
 
 Check the return value of each CUDA Runtime API call, including `cudaMalloc` and `cudaMemcpy`.
 The API returns a `cudaError_t`. Convert a failure to a readable message with `cudaGetErrorString`.
-For a kernel launch, check `cudaGetLastError()` immediately after the launch, then check a
-synchronization call to catch errors during execution.
+If you recover from a CUDA error and continue, clear that handled error with
+`cudaGetLastError()` before the next launch. Check for any remaining error before launching,
+check again immediately afterward, and then check a synchronization call. Any of these checks
+can report an asynchronous error from earlier work, so the check alone cannot identify which
+kernel failed.
 
 ```cpp
 // In a .cu file with <cuda_runtime.h>, <cstdio>, <cstdlib>, and <stdexcept> included:
@@ -85,11 +88,12 @@ auto check_cuda = [](cudaError_t status, const char* operation) {
 
 // Inside main(), where kernel, blocks, and threads are defined:
 try {
+  check_cuda(cudaGetLastError(), "CUDA error before kernel launch");
   kernel<<<blocks, threads>>>();
-  check_cuda(cudaGetLastError(), "kernel launch");
-  check_cuda(cudaDeviceSynchronize(), "kernel execution");
+  check_cuda(cudaGetLastError(), "CUDA error after kernel launch");
+  check_cuda(cudaDeviceSynchronize(), "device synchronization");
 } catch (const std::runtime_error&) {
-  // Stop before using results from the failed launch.
+  // Stop before using results from a failed CUDA operation.
   return EXIT_FAILURE;
 }
 ```
