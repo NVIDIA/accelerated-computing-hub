@@ -1141,9 +1141,9 @@ six==1.17.0 \
     --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 \
     --hash=sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81
     # via rfc3339-validator
-soupsieve==4.1.3 \
-    --hash=sha256:13f70186c8f40bf8d0ff7bbab09a18fb149600b465269207b5e5b588f55fda08 \
-    --hash=sha256:7a390d1a57d1ab7bb228531e9b8a750a5ebf87db774e0ef6faeeac057d22a5bf
+soupsieve==4.1.4 \
+    --hash=sha256:03bbb16915c1e13a4746fdc84a97e5999888aae3208516604d7bfc786aba0aef \
+    --hash=sha256:9f12cb9fabef3bbde8eea07539412512960fe2320d67834b3c5be71d9aea522f
     # via beautifulsoup4
 ssgetpy==1.0rc2 \
     --hash=sha256:3860bce10bc4ee3cb5ed93c08388bafadfcaac24175a7c42fcbb187c033ddc0d \
