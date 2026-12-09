@@ -114,7 +114,7 @@ class HostedSetupTests(unittest.TestCase):
     def test_installs_hash_lock(self):
         command = self.prepare()
         self.assertIn("--require-hashes", command)
-        self.assertTrue(command[-1].endswith("requirements.lock.txt"))
+        self.assertTrue(command[-1].endswith("requirements.txt"))
 
     def test_notebook_bootstrap_uses_one_commit_for_helper_and_checkout(self):
         notebook = json.loads((ROOT / "part1/02__pick_and_place.ipynb").read_text())
@@ -167,4 +167,4 @@ class HostedSetupTests(unittest.TestCase):
         commands = [call.args[0] for call in run.call_args_list]
         self.assertTrue(any('3.12' in command and 'venv' in command for command in commands))
         self.assertIn('--require-hashes', commands[-1])
-        self.assertEqual(commands[-1][-1], str(ROOT / 'requirements.lock.txt'))
+        self.assertEqual(commands[-1][-1], str(ROOT / 'requirements.txt'))

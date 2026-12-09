@@ -21,14 +21,13 @@ updates:
         patterns: ["*"]
     ignore:
       # Stay on CUDA 13. Moving to a new CUDA major is a deliberate change:
-      # update the base images, the cuda-toolkit<14 guard in each pyproject.toml,
+      # update the base images, the cuda-toolkit<14 guard in each requirements.in,
       # and the -cu13 package names together.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
-  # Open one pull request per tutorial per week that updates its uv.lock.
-  # The Update Lock Exports workflow then regenerates the pip requirements
-  # files exported from it.
+  # Open one pull request per tutorial per week that updates its
+  # requirements.txt, compiled from requirements.in with uv pip compile.
   - package-ecosystem: uv
     # Keep this list in sync with CI_TUTORIALS in
     # .github/workflows/tutorials.yml.

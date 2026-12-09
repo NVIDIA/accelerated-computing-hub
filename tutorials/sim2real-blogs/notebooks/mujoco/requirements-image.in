@@ -1,0 +1,15 @@
+# Python dependencies for the Sim2Real container image: everything in
+# requirements.in plus notebook UI and test tools. Edit this file, then
+# regenerate requirements-image.txt with brev/update-requirements.bash (see
+# CONTRIBUTING.md). Dependabot keeps both files up to date.
+
+-r requirements.in
+
+scipy
+ipympl
+jupyter-dark-detect
+jupyter
+jupyter-server-proxy
+jupyterlab
+jupyterlab-execute-time
+pytest

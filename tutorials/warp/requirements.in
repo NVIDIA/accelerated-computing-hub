@@ -1,0 +1,26 @@
+# Python dependencies for the Warp tutorial. Edit this file, then regenerate
+# requirements.txt from it with brev/update-requirements.bash (see
+# CONTRIBUTING.md). Dependabot keeps both files up to date.
+
+# Warp
+warp-lang
+
+# Arrays
+numpy
+
+# Scientific/numeric
+scipy
+
+# Visualization
+matplotlib
+ipympl
+Pillow
+
+# Dark mode detection
+jupyter-dark-detect
+
+# Jupyter
+jupyter
+jupyter-server-proxy
+jupyterlab
+jupyterlab-execute-time
