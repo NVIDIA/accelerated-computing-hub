@@ -1,7 +1,7 @@
 name: Test Lock Files
 
-# Fail when a tutorial's uv.lock is out of date with its pyproject.toml, or a
-# pip requirements file exported from it is out of date with the uv.lock.
+# Fail when a tutorial's requirements.txt is out of date with the
+# requirements.in it is compiled from.
 
 on:
   push:
@@ -29,9 +29,8 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
-          # Keep in sync with update-lock-exports.yml. Different uv versions
-          # can format exports differently.
+          # Different uv versions can format compiled files differently.
           version: "0.12.0"
 
       - name: Check lock files
-        run: brev/update-lock-exports.bash --check
+        run: brev/update-requirements.bash --check

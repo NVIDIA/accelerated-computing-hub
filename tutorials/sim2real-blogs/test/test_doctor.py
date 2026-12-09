@@ -32,13 +32,13 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(pins["warp-lang"], "1.18.0")
         cmd = doctor.install_command("2")
         self.assertIn("uv venv --allow-existing --python 3.12 notebooks/mujoco/.venv", cmd)
-        self.assertIn("--require-hashes -r notebooks/mujoco/requirements.lock.txt", cmd)
+        self.assertIn("--require-hashes -r notebooks/mujoco/requirements.txt", cmd)
         readme = (ROOT / "README.md").read_text()
         # The quickstart changes into the lesson root; doctor prints the same
         # environment and lock relative to the tutorial root.
         self.assertIn("cd accelerated-computing-hub/tutorials/sim2real-blogs/notebooks/mujoco", readme)
         self.assertIn("uv venv --allow-existing --python 3.12 .venv", readme)
-        self.assertIn("uv pip install --python .venv/bin/python --require-hashes -r requirements.lock.txt", readme)
+        self.assertIn("uv pip install --python .venv/bin/python --require-hashes -r requirements.txt", readme)
         self.assertIn("python ../../doctor.py", readme)
 
     def test_missing_packages_fail_with_the_install_command(self):
@@ -48,7 +48,7 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("[FAIL] Article 2 packages missing", out)
         self.assertIn("fix: ", out)
-        self.assertIn("requirements.lock.txt", out)
+        self.assertIn("requirements.txt", out)
         assets.assert_not_called()
 
     def test_missing_menagerie_override_is_a_warning_with_unset_and_offline_is_a_fix(self):

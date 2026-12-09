@@ -14,7 +14,7 @@ NVIDIA Turing (`sm_75`) or newer GPU and an R580 or newer driver for CUDA.
 git clone https://github.com/NVIDIA/accelerated-computing-hub.git
 cd accelerated-computing-hub/tutorials/sim2real-blogs/notebooks/mujoco
 uv venv --allow-existing --python 3.12 .venv
-uv pip install --python .venv/bin/python --require-hashes -r requirements.lock.txt
+uv pip install --python .venv/bin/python --require-hashes -r requirements.txt
 source .venv/bin/activate
 python ../../doctor.py
 ```
@@ -57,7 +57,7 @@ For the shorter cube-stacking exercise, use `--task stack --headless-steps 600`.
 To work through the code step by step, install and open Jupyter:
 
 ```bash
-uv pip install --python .venv/bin/python -c requirements.lock.txt jupyterlab
+uv pip install --python .venv/bin/python -c requirements.txt jupyterlab
 python -m ipykernel install --user --name hub-sim2real --display-name "Sim2Real (MuJoCo 3.17)"
 jupyter lab
 ```

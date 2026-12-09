@@ -26,7 +26,7 @@ From the repository root, create a Python 3.12 environment:
 ```bash
 cd tutorials/newton
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python --require-hashes -r notebooks/newton/requirements.lock.txt
+uv pip install --python .venv/bin/python --require-hashes -r notebooks/newton/requirements.txt
 source .venv/bin/activate
 export PXR_WORK_THREAD_LIMIT=1
 ```

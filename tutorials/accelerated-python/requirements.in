@@ -1,0 +1,77 @@
+# Python dependencies for the Accelerated Python tutorial. Edit this file, then
+# regenerate requirements.txt from it with brev/update-requirements.bash (see
+# CONTRIBUTING.md). Dependabot keeps both files up to date.
+
+# PyTorch from PyPI. On Linux it pins the CUDA 13 libraries it is built
+# against; on other platforms it is a CPU build.
+torch
+
+# Arrays
+numpy
+
+# Scientific/numeric
+scipy
+matplotlib
+opencv-python-headless
+
+# Dark mode detection
+jupyter-dark-detect
+
+# Jupyter
+jupyter
+jupyter-server-proxy
+jupyterlab
+jupyterlab-execute-time
+
+# CUDA
+cuda-python
+cuda-core
+nvmath-python[sysctk13]
+cupy-cuda13x
+cuda-cccl[test-sysctk13]
+numba-cuda
+# The image uses the system TileIRAs compiler and removes the duplicate
+# wheel payload with the rest of the Python CUDA toolkit files.
+cuda-tile[tileiras]
+# RAPIDS 26.8 requires a newer nvJitLink than CUDA 13.2 ships. CUDA libraries
+# are minor-version compatible within a major release, so retain only this
+# newer component from the Python CUDA wheels and use the system toolkit for
+# the rest.
+nvidia-nvjitlink
+
+# RAPIDS
+cudf-cu13
+cuml-cu13
+
+# PyHPC programming models and interop. RAPIDS 26.8 supports this same Numba
+# stack, so these packages no longer need a second Python environment.
+jax[cuda13-local]
+numba
+llvmlite
+pyomp
+nanobind
+pybind11
+cffi
+memory_profiler
+
+# NVIDIA developer tools. nsightful is not on PyPI, so pin a commit archive,
+# which pip can verify by hash (git URLs cannot be). Dependabot does not
+# update this; bump the commit by hand.
+nvtx
+nsightful[notebook] @ https://github.com/brycelelbach/nsightful/archive/a41989403430168e02ac3cfdc4060bca4ebb8040.tar.gz
+
+# Distributed computing. The manylinux wheel contains both OpenMPI and MPICH
+# extension modules; the PyHPC kernels select MPICH through MPI4PY_MPIABI.
+mpi4py
+
+# Runtime and notebook execution utilities
+psutil
+nbformat
+nbconvert
+
+# Testing
+pytest
+
+# CUDA major guard: stay on CUDA 13. To move to CUDA 14, change this, the base
+# image major, and the -cu13 package names together.
+cuda-toolkit<14 ; sys_platform == 'linux'

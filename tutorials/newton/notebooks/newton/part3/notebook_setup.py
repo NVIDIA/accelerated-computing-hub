@@ -61,11 +61,11 @@ def prepare_benchmark(*, hosted: bool, repo_url: str, revision: str,
         if not python.is_file():
             subprocess.run([str(uv), "venv", "--python", "3.12", str(benchmark_env)], check=True)
         subprocess.run([str(uv), "pip", "sync", "--python", str(python), "--require-hashes",
-                        str(root / TUTORIAL_RELATIVE / "requirements.lock.txt")], check=True)
+                        str(root / TUTORIAL_RELATIVE / "requirements.txt")], check=True)
     else:
         here = Path.cwd().resolve()
         root = next((p for p in (here, *here.parents)
-                     if (p / TUTORIAL_RELATIVE / "requirements.lock.txt").is_file()), None)
+                     if (p / TUTORIAL_RELATIVE / "requirements.txt").is_file()), None)
         if root is None:
             raise RuntimeError("Open the notebook inside the accelerated-computing-hub checkout.")
         python = Path(sys.executable)
@@ -83,5 +83,5 @@ def prepare_benchmark(*, hosted: bool, repo_url: str, revision: str,
     print("Source:", source.stdout.strip() if source.returncode == 0 else
           "Image snapshot without Git metadata; retain the report's source fingerprints.")
     print("Tutorial:", tutorial)
-    print("Requirements lock SHA-256:", hashlib.sha256((tutorial / "requirements.lock.txt").read_bytes()).hexdigest())
+    print("Requirements lock SHA-256:", hashlib.sha256((tutorial / "requirements.txt").read_bytes()).hexdigest())
     return part3, python, env

@@ -48,11 +48,11 @@ RUN curl -fsSL https://keyserver.ubuntu.com/pks/lookup?op=get\&search=0xBA693236
  && rm -rf /var/lib/apt/lists/*
 
 # Copy the verified transitive hash lock before tutorial content for layer caching.
-COPY tutorials/${ACH_TUTORIAL}/notebooks/newton/requirements.lock.txt /opt/requirements.lock.txt
+COPY tutorials/${ACH_TUTORIAL}/notebooks/newton/requirements.txt /opt/requirements.txt
 
 # Install Python packages.
-RUN pip install --no-cache-dir --root-user-action=ignore --require-hashes -r /opt/requirements.lock.txt \
- && rm -f /opt/requirements.lock.txt
+RUN pip install --no-cache-dir --root-user-action=ignore --require-hashes -r /opt/requirements.txt \
+ && rm -f /opt/requirements.txt
 
 # Disable unnecessary default Jupyter extensions.
 RUN python -m jupyter labextension disable "@jupyterlab/apputils-extension:announcements" \

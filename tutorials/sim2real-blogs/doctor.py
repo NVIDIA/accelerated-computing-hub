@@ -74,13 +74,13 @@ def install_command(article: str) -> str:
     return (
         f"cd {REPO}\n"
         f"uv venv --allow-existing --python 3.12 {venv}\n"
-        f"uv pip install --python {venv}/bin/python --require-hashes -r {rel}/requirements.lock.txt\n"
+        f"uv pip install --python {venv}/bin/python --require-hashes -r {rel}/requirements.txt\n"
         f"source {venv}/bin/activate"
     )
 
 
 def pinned_versions(article: str) -> dict[str, str]:
-    lock = REPO / article_dir(article) / "requirements.lock.txt"
+    lock = REPO / article_dir(article) / "requirements.txt"
     pins: dict[str, str] = {}
     if lock.is_file():
         for line in lock.read_text().splitlines():

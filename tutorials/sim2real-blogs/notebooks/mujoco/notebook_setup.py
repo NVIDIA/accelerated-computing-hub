@@ -47,7 +47,7 @@ def prepare_lesson(repo_root: Path, part: str, *, hosted: bool = False) -> Path:
         if any(name in sys.modules for name in ("mujoco", "mujoco_warp", "warp")):
             raise RuntimeError("Restart the runtime before installing the locked physics packages.")
         os.environ.setdefault("MUJOCO_GL", "egl")
-        subprocess.run([sys.executable, "-m", "pip", "install", "--require-hashes", "-r", str(tutorial / "requirements.lock.txt")], check=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "--require-hashes", "-r", str(tutorial / "requirements.txt")], check=True)
     os.chdir(lesson)
     for directory in (tutorial, lesson):
         if str(directory) not in sys.path:
@@ -89,7 +89,7 @@ def open_notebook(part: str, *, source_commit: str | None = None, benchmark: boo
     subprocess.run([str(python), "-c", "import sys; print(sys.executable); print(sys.version); "
                     "assert sys.version_info[:2] == (3, 12), 'Use the pinned Python 3.12 environment.'"],
                    check=True, env=env)
-    print("Requirements lock SHA-256:", hashlib.sha256((tutorial / "requirements.lock.txt").read_bytes()).hexdigest())
+    print("Requirements lock SHA-256:", hashlib.sha256((tutorial / "requirements.txt").read_bytes()).hexdigest())
     return {"IN_COLAB": hosted, "REPO_ROOT": repo_root, "TUTORIAL_DIR": tutorial,
             "PART2": tutorial / part, "SCRIPT": script, "BENCHMARK_PYTHON": python, "BENCHMARK_ENV": env}
 
@@ -108,5 +108,5 @@ def benchmark_python(tutorial: Path, *, hosted: bool) -> Path:
     if not python.is_file():
         subprocess.run([str(uv), "venv", "--python", "3.12", str(environment)], check=True)
     subprocess.run([str(uv), "pip", "sync", "--python", str(python), "--require-hashes",
-                    str(tutorial / "requirements.lock.txt")], check=True)
+                    str(tutorial / "requirements.txt")], check=True)
     return python

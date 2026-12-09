@@ -47,9 +47,9 @@ RUN curl -fsSL https://keyserver.ubuntu.com/pks/lookup?op=get\&search=0xBA693236
  && rm -rf /var/lib/apt/lists/*
 
 # The same MuJoCo 3.17 / Warp 1.18 environment as the local notebooks, plus the
-# notebook UI and test tools. Both are exported from one uv.lock, so the image
-# and notebooks/mujoco/requirements.lock.txt share every physics version.
-COPY tutorials/${ACH_TUTORIAL}/brev/requirements.txt /opt/requirements.txt
+# notebook UI and test tools. requirements-image.in includes requirements.in,
+# which pins every physics version, so the image and the notebooks match.
+COPY tutorials/${ACH_TUTORIAL}/notebooks/mujoco/requirements-image.txt /opt/requirements.txt
 
 RUN pip install --no-cache-dir --root-user-action=ignore --require-hashes -r /opt/requirements.txt \
  && pip check \
