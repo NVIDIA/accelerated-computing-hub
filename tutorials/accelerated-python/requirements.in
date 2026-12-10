@@ -39,9 +39,10 @@ cuda-tile[tileiras]
 # the rest.
 nvidia-nvjitlink
 
-# RAPIDS
-cudf-cu13
-cuml-cu13
+# RAPIDS. Floors keep uv from resolving to the empty 0.0.0a0 placeholder
+# packages on PyPI when another update conflicts with RAPIDS.
+cudf-cu13>=26.8
+cuml-cu13>=26.8
 
 # PyHPC programming models and interop. RAPIDS 26.8 supports this same Numba
 # stack, so these packages no longer need a second Python environment.

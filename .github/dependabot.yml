@@ -43,3 +43,7 @@ updates:
     groups:
       python-packages:
         patterns: ["*"]
+    ignore:
+      # nsightful is installed from a GitHub commit archive, which Dependabot
+      # cannot update. Bump the commit by hand.
+      - dependency-name: nsightful
