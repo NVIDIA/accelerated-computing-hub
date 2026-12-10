@@ -475,9 +475,9 @@ jupyter-server-terminals==0.5.4 \
     --hash=sha256:55be353fc74a80bc7f3b20e6be50a55a61cd525626f578dcb66a5708e2007d14 \
     --hash=sha256:bbda128ed41d0be9020349f9f1f2a4ab9952a73ed5f5ac9f1419794761fb87f5
     # via jupyter-server
-jupyterlab==4.6.6 \
-    --hash=sha256:4261910ccf1ecad6e0b3ca0debe96d4fde9735bfc9707509c125aab850e06b81 \
-    --hash=sha256:5f6fbb409158167aeefb5781d6f0b228e24b493cb6e6f1320fb5bc8897acc223
+jupyterlab==4.6.7 \
+    --hash=sha256:59fb3e05fbb1b3ec17f0c87c7bc6123777074b9d1447b60fa094ec67e0e0072f \
+    --hash=sha256:82e0cf5e5b6e84783712a72248439089f8405f3d78ccae02f3a4e38d63584af3
     # via
     #   -r requirements.in
     #   jupyter
@@ -824,10 +824,11 @@ nvidia-nvfatbin==13.2.86 ; (platform_machine == 'aarch64' and sys_platform == 'l
     --hash=sha256:db0b81b2eaaea13ecd88dbbcfa2a74a524c58979c0a0bb13b715c735f2b1dbf1 \
     --hash=sha256:fb93a5bd4936a3893a5e3d73ad64d5683b4425bb2852fe6c4084715f5b794217
     # via cuda-toolkit
-nvidia-nvjitlink==13.5.37 ; (platform_machine == 'AMD64' and sys_platform == 'win32') or sys_platform == 'linux' \
-    --hash=sha256:280d7cb9649704145f074b8dbde500de04ce02d0872e066e20a83c17bcaa93eb \
-    --hash=sha256:4465d4e8f2212118220b580c82523c5654f93a62906bd51d29d79bdfc12376c1 \
-    --hash=sha256:893f6f9a55b2720ed94913b5ba3332e972da8c78dfa2863d0244403dbd528ffc
+nvidia-nvjitlink==13.5.79 ; (platform_machine == 'AMD64' and sys_platform == 'win32') or sys_platform == 'linux' \
+    --hash=sha256:65e301e7ebdad11a93179582067b56fda847f6c180471d2078817ecd6c7fbfe9 \
+    --hash=sha256:999db16f69b485ca0ce1c81fbdd28a308137662d8f6585790ab75b49510c83b8 \
+    --hash=sha256:a534ef0c7cc0fc58f682468b30e18ee4b2f91a42df1fd7d10f317df6621a9d63 \
+    --hash=sha256:a5921ccc7a3b110952e60bfac6b4886d296f526d51c07beeef7e51113651dcf0
     # via
     #   cuda-toolkit
     #   nvidia-cufft
