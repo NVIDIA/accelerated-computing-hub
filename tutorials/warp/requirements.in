@@ -3,7 +3,13 @@
 # CONTRIBUTING.md). Dependabot keeps both files up to date.
 
 # Warp
-warp-lang
+warp-lang[cutile]>=1.20.1
+
+# Surface reconstruction (notebook 05)
+cuda-toolkit<14
+nvmath-python>=1.0.1
+nvidia-libmathdx-cu13[cu13-tile]>=0.5.0
+usd-core
 
 # Arrays
 numpy
